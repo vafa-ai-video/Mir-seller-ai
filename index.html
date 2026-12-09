@@ -62,6 +62,7 @@ footer{text-align:center;color:#80727a;padding:30px;font-size:12px}
 <nav>
 <button class="active" onclick="showSection('home',this)">Главная</button>
 <button onclick="showSection('products',this)">Мои товары</button>
+<button onclick="showSection('stats',this)">Статистика</button>
 <button onclick="showSection('calculator',this)">Расчёт прибыли</button>
 <button onclick="showSection('assistant',this)">AI-помощник</button>
 </nav>
@@ -69,7 +70,7 @@ footer{text-align:center;color:#80727a;padding:30px;font-size:12px}
 <section id="home" class="section active">
 <div class="cards">
 <div class="stat"><small>Всего товаров</small><strong id="total">0</strong></div>
-<div class="stat"><small>Общая прибыль с единицы</small><strong id="profit">0 ₽</strong></div>
+<div class="stat"><small>Общая прибыль товаров</small><strong id="profit">0 ₽</strong></div>
 <div class="stat"><small>Средняя маржа</small><strong id="margin">0%</strong></div>
 </div>
 <div class="panel">
@@ -88,6 +89,26 @@ footer{text-align:center;color:#80727a;padding:30px;font-size:12px}
 <h2>Мои товары</h2>
 <p class="hint">Карточки ваших товаров и результаты расчётов.</p>
 <div id="productList" class="product-grid"></div>
+</div>
+</section>
+
+<section id="stats" class="section">
+<div class="panel">
+<h2>Статистика товаров</h2>
+<p class="hint">Показатели обновляются автоматически при сохранении, редактировании и удалении товаров.</p>
+<div class="cards">
+<div class="stat"><small>Всего товаров</small><strong id="statsTotal">0</strong></div>
+<div class="stat"><small>Суммарная прибыль</small><strong id="statsProfit">0 ₽</strong></div>
+<div class="stat"><small>Средняя маржинальность</small><strong id="statsMargin">0%</strong></div>
+<div class="stat"><small>Убыточных товаров</small><strong id="statsLoss">0</strong></div>
+</div>
+<div class="grid">
+<div class="stat"><small>Самый прибыльный товар</small><strong id="statsBest">—</strong><p class="hint" id="statsBestProfit">Добавьте товары, чтобы увидеть результат.</p></div>
+<div class="stat"><small>Самый убыточный товар</small><strong id="statsWorst">—</strong><p class="hint" id="statsWorstProfit">Пока нет убыточных товаров.</p></div>
+</div>
+<h3>По маркетплейсам</h3>
+<div id="marketStats" class="grid"></div>
+<div id="statsEmpty" class="empty" style="display:none">Пока нет сохранённых товаров. Добавьте товар через калькулятор — статистика появится автоматически.</div>
 </div>
 </section>
 
@@ -327,6 +348,33 @@ photo+
 '<button class="edit" onclick="editProduct('+i+')">Редактировать</button>'+
 '<button class="delete" onclick="removeProduct('+i+')">Удалить товар</button>'+
 '</div></article>';
+}).join('');
+renderStats();
+}
+
+function renderStats(){
+const count=products.length;
+const totalProfit=products.reduce((sum,p)=>sum+(Number(p.profit)||0),0);
+const avgMargin=count?products.reduce((sum,p)=>sum+(Number(p.margin)||0),0)/count:0;
+const lossCount=products.filter(p=>(Number(p.profit)||0)<0).length;
+document.getElementById('statsTotal').textContent=count;
+document.getElementById('statsProfit').textContent=totalProfit.toFixed(2)+' ₽';
+document.getElementById('statsMargin').textContent=avgMargin.toFixed(1)+'%';
+document.getElementById('statsLoss').textContent=lossCount;
+const empty=document.getElementById('statsEmpty');
+empty.style.display=count?'none':'block';
+const sorted=[...products].sort((a,b)=>(Number(b.profit)||0)-(Number(a.profit)||0));
+const best=sorted[0];
+const worst=sorted[sorted.length-1];
+document.getElementById('statsBest').textContent=best?String(best.name||'Товар'):'—';
+document.getElementById('statsBestProfit').textContent=best?'Прибыль: '+(Number(best.profit)||0).toFixed(2)+' ₽':'Добавьте товары, чтобы увидеть результат.';
+document.getElementById('statsWorst').textContent=worst&&Number(worst.profit)<0?String(worst.name||'Товар'):'Нет';
+document.getElementById('statsWorstProfit').textContent=worst&&Number(worst.profit)<0?'Убыток: '+(Number(worst.profit)||0).toFixed(2)+' ₽':'Пока нет убыточных товаров.';
+const markets=['Wildberries','Ozon','Яндекс Маркет'];
+document.getElementById('marketStats').innerHTML=markets.map(m=>{
+const group=products.filter(p=>p.market===m);
+const profit=group.reduce((sum,p)=>sum+(Number(p.profit)||0),0);
+return '<div class="market-card"><strong class="red">'+escapeHTML(m)+'</strong><p>Товаров: '+group.length+'</p><p>Прибыль: '+profit.toFixed(2)+' ₽</p></div>';
 }).join('');
 }
 
