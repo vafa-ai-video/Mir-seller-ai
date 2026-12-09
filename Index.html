@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIR SELLER AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d10;color:#f8f2f4;font-family:Arial,sans-serif}
+header{background:#1b1218;padding:22px 6%;border-bottom:1px solid #39212b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:23px;font-weight:bold;letter-spacing:1px}
+.logo span{color:#ff294d}
+.tag{color:#b9a9b0;font-size:12px}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+h1{font-size:27px;margin-bottom:8px}
+.subtitle{color:#ad9da5;margin-bottom:25px}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:25px}
+nav button,.btn{background:#281b22;color:white;border:1px solid #49303b;padding:12px 17px;border-radius:9px;cursor:pointer}
+nav button.active,.btn.primary{background:#ed2448;border-color:#ed2448}
+.panel{background:#1b151a;border:1px solid #382630;border-radius:14px;padding:22px;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:#211820;border:1px solid #392530;border-radius:12px;padding:18px}
+.stat small{color:#ad9da5}
+.stat strong{display:block;font-size:25px;margin-top:12px}
+.red{color:#ff4563}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+label{display:block;color:#cbbcc3;font-size:13px;margin-bottom:7px}
+input,select,textarea{width:100%;padding:12px;background:#110e11;border:1px solid #49323e;border-radius:8px;color:white;margin-bottom:15px;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+button{font-size:14px}
+button:hover{filter:brightness(1.15)}
+.result{background:#291821;border-radius:10px;padding:17px;margin-top:15px;line-height:1.9}
+table{width:100%;border-collapse:collapse;min-width:570px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #392630;font-size:13px}
+th{color:#ff8498}
+.table-wrap{overflow-x:auto}
+.delete{color:#ff637a;background:none;border:0;cursor:pointer}
+.section{display:none}
+.section.active{display:block}
+.hint{font-size:12px;color:#a99aa1;line-height:1.6}
+footer{text-align:center;color:#80727a;padding:30px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">MIR <span>SELLER AI</span></div>
+ <div class="tag">УМНЫЙ ПОМОЩНИК ДЛЯ ПРОДАВЦОВ</div>
+</header>
+
+<main>
+<h1>Добро пожаловать! 👋</h1>
+<p class="subtitle">Управляйте товарами и считайте свою прибыль в одном месте.</p>
+
+<nav>
+ <button class="active" onclick="showSection('home',this)">Главная</button>
+ <button onclick="showSection('products',this)">Мои товары</button>
+ <button onclick="showSection('calculator',this)">Расчёт прибыли</button>
+ <button onclick="showSection('assistant',this)">AI-помощник</button>
+</nav>
+
+<section id="home" class="section active">
+ <div class="cards">
+  <div class="stat"><small>Всего товаров</small><strong id="total">0</strong></div>
+  <div class="stat"><small>Общая прибыль с единицы</small><strong id="profit">0 ₽</strong></div>
+  <div class="stat"><small>Средняя маржа</small><strong id="margin">0%</strong></div>
+ </div>
+ <div class="panel">
+  <h3>Ваши маркетплейсы</h3>
+  <div class="grid">
+   <div class="stat"><strong class="red">Wildberries</strong><small>Площадка для продавцов</small></div>
+   <div class="stat"><strong class="red">Ozon</strong><small>Площадка для продавцов</small></div>
+   <div class="stat"><strong class="red">Яндекс Маркет</strong><small>Площадка для продавцов</small></div>
+  </div>
+  <p class="hint">Пока это демонстрационный интерфейс. Подключение реальных кабинетов будет следующим этапом.</p>
+ </div>
+</section>
+
+<section id="products" class="section">
+ <div class="panel">
+  <h2>Мои товары</h2>
+  <p class="hint">Здесь будут храниться товары, которые вы добавите.</p>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Товар</th><th>Площадка</th><th>Цена</th><th>Себестоимость</th><th>Прибыль</th><th></th></tr></thead>
+    <tbody id="productList"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section id="calculator" class="section">
+ <div class="panel">
+  <h2>Калькулятор прибыли</h2>
+  <p class="hint">Рассчитайте, сколько денег останется после основных расходов.</p>
+  <label>Название товара</label>
+  <input id="name" placeholder="Например, женская сумка">
+  <label>Маркетплейс</label>
+  <select id="market">
+   <option>Wildberries</option>
+   <option>Ozon</option>
+   <option>Яндекс Маркет</option>
+  </select>
+  <div class="grid">
+   <div><label>Цена продажи (₽)</label><input id="price" type="number" min="0" placeholder="2000"></div>
+   <div><label>Закупочная цена (₽)</label><input id="cost" type="number" min="0" placeholder="700"></div>
+   <div><label>Комиссия площадки (%)</label><input id="commission" type="number" min="0" max="100" placeholder="15"></div>
+   <div><label>Логистика и доставка (₽)</label><input id="delivery" type="number" min="0" placeholder="100"></div>
+   <div><label>Прочие расходы (₽)</label><input id="other" type="number" min="0" placeholder="50"></div>
+  </div>
+  <button class="btn primary" onclick="calculate()">Рассчитать прибыль</button>
+  <div id="result" class="result" style="display:none"></div>
+ </div>
+</section>
+
+<section id="assistant" class="section">
+ <div class="panel">
+  <h2>✨ MIR AI — помощник продавца</h2>
+  <p>Получите предварительную подсказку по экономике товара.</p>
+  <label>Расскажите о своём товаре</label>
+  <textarea id="question" placeholder="Например: хочу продавать женские сумки за 2500 рублей..."></textarea>
+  <button class="btn primary" onclick="askAI()">Получить подсказку</button>
+  <div id="answer" class="result" style="display:none"></div>
+  <p class="hint">Сейчас работает демонстрационный помощник с базовыми рекомендациями. Настоящий AI подключим отдельно.</p>
+ </div>
+</section>
+</main>
+
+<footer>MIR SELLER AI © 2026 | Умные решения для продавцов</footer>
+
+<script>
+let products = JSON.parse(localStorage.getItem('mirProducts') || '[]');
+
+function showSection(id,button){
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ button.classList.add('active');
+}
+
+function calculate(){
+ const name=document.getElementById('name').value.trim();
+ const market=document.getElementById('market').value;
+ const price=Number(document.getElementById('price').value);
+ const cost=Number(document.getElementById('cost').value);
+ const commission=Number(document.getElementById('commission').value);
+ const delivery=Number(document.getElementById('delivery').value);
+ const other=Number(document.getElementById('other').value);
+
+ if(!name || price<=0 || cost<0 || commission<0 || commission>100 || delivery<0 || other<0){
+  alert('Заполните поля правильно. Цена продажи должна быть больше нуля.');
+  return;
+ }
+
+ const fee=price*commission/100;
+ const profit=price-cost-fee-delivery-other;
+ const margin=profit/price*100;
+
+ const result=document.getElementById('result');
+ result.style.display='block';
+ result.innerHTML=
+ '<b>Результат расчёта</b><br>'+
+ 'Комиссия: '+fee.toFixed(2)+' ₽<br>'+
+ 'Все расходы: '+(cost+fee+delivery+other).toFixed(2)+' ₽<br>'+
+ '<b class="red">Прибыль: '+profit.toFixed(2)+' ₽</b><br>'+
+ 'Маржинальность: '+margin.toFixed(1)+'%<br>'+
+ '<button class="btn primary" onclick="saveProduct()">Сохранить товар</button>';
+
+ window.currentProduct={name,market,price,cost,profit,margin};
+}
+
+function saveProduct(){
+ if(!window.currentProduct)return;
+ products.push(window.currentProduct);
+ localStorage.setItem('mirProducts',JSON.stringify(products));
+ render();
+ alert('Товар сохранён!');
+}
+
+function render(){
+ document.getElementById('total').textContent=products.length;
+ const totalProfit=products.reduce((s,p)=>s+p.profit,0);
+ document.getElementById('profit').textContent=totalProfit.toFixed(0)+' ₽';
+ const avg=products.length?products.reduce((s,p)=>s+p.margin,0)/products.length:0;
+ document.getElementById('margin').textContent=avg.toFixed(1)+'%';
+
+ document.getElementById('productList').innerHTML=products.map((p,i)=>
+ '<tr><td>'+escapeHTML(p.name)+'</td><td>'+escapeHTML(p.market)+'</td><td>'+p.price+' ₽</td><td>'+p.cost+' ₽</td><td class="red">'+p.profit.toFixed(0)+' ₽</td><td><button class="delete" onclick="removeProduct('+i+')">Удалить</button></td></tr>'
+ ).join('');
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function removeProduct(i){
+ products.splice(i,1);
+ localStorage.setItem('mirProducts',JSON.stringify(products));
+ render();
+}
+
+function askAI(){
+ const q=document.getElementById('question').value.trim();
+ if(!q){alert('Напишите о своём товаре.');return;}
+ document.getElementById('answer').style.display='block';
+ document.getElementById('answer').innerHTML=
+ '<b>Предварительная рекомендация MIR SELLER AI</b><br><br>'+
+ '1. Изучите цены минимум 5 конкурентов.<br>'+
+ '2. Рассчитайте закупочную стоимость, комиссию и логистику.<br>'+
+ '3. Проверьте спрос и отзывы покупателей.<br>'+
+ '4. Не забывайте учитывать рекламу, возвраты и налоги.<br><br>'+
+ '<span class="red">Ваш запрос:</span> '+escapeHTML(q)+
+ '<br><br><span class="hint">Это базовая автоматическая подсказка, а не ответ подключённой AI-модели.</span>';
+}
+
+render();
+</script>
+</body>
+</html>
